@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>定价 - AI润色网站</title>
+    <style>
+        /* 1. 统一主题变量，与其他页面保持一致 */
+        :root {
+            --bg-image-day: url('back.png');
+            --bg-image-night: url('back2.png');
+            --text-primary-day: #333;
+            --text-primary-night: #e0e0e0;
+            --text-secondary-day: #4a5568;
+            --text-secondary-night: #a0a0a0;
+            --text-label-day: #0a192f;
+            --text-label-night: #e0e0e0;
+            --bg-card-day: linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.95) 100%);
+            --bg-card-night: linear-gradient(135deg, rgba(30, 30, 30, 0.7) 0%, rgba(50, 50, 50, 0.95) 100%);
+            --border-card-day: 1px solid rgba(255, 255, 255, 0.3);
+            --border-card-night: 1px solid rgba(100, 100, 100, 0.3);
+            --border-card-popular-day: 2px solid #44c0b6;
+            --border-card-popular-night: 2px solid #64d2ca;
+            --bg-popular-tag-day: #44c0b6;
+            --bg-popular-tag-night: #64d2ca;
+            --text-popular-tag: #0a192f;
+            --btn-outline-bg-day: transparent;
+            --btn-outline-bg-night: transparent;
+            --btn-outline-text-day: #0a192f;
+            --btn-outline-text-night: #e0e0e0;
+            --btn-outline-border-day: 2px solid #0a192f;
+            --btn-outline-border-night: 2px solid #e0e0e0;
+            --btn-outline-hover-bg-day: #0a192f;
+            --btn-outline-hover-bg-night: #e0e0e0;
+            --btn-outline-hover-text-day: white;
+            --btn-outline-hover-text-night: #0a192f;
+            --btn-solid-bg-day: #0a192f;
+            --btn-solid-bg-night: #1a1a1a;
+            --btn-solid-text: white;
+            --btn-solid-border-day: 2px solid #0a192f;
+            --btn-solid-border-night: 2px solid #1a1a1a;
+            --btn-solid-hover-bg-day: #142c5c;
+            --btn-solid-hover-bg-night: #333;
+            --btn-accent-bg-day: #44c0b6;
+            --btn-accent-bg-night: #64d2ca;
+            --btn-accent-text: #0a192f;
+            --btn-accent-border-day: 2px solid #44c0b6;
+            --btn-accent-border-night: 2px solid #64d2ca;
+            --btn-accent-hover-bg-day: #33a098;
+            --btn-accent-hover-bg-night: #44c0b6;
+            --feature-icon-day: #44c0b6;
+            --feature-icon-night: #64d2ca;
+            --feature-disabled-day: #9ca3af;
+            --feature-disabled-night: #666;
+            --navbar-bg: #0a192f;
+            --navbar-bg-night: #1a1a1a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            overflow-x: hidden;
+        }
+
+        /* 2. 导航栏样式（含主题切换按钮） */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background-color: var(--navbar-bg);
+            display: flex;
+            align-items: center;
+            padding: 0 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            transition: background-color 0.3s ease;
+        }
+        
+        .dark-mode .navbar {
+            background-color: var(--navbar-bg-night);
+        }
+        
+        .navbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+        
+        .navbar-icon {
+            height: 40px;
+            width: 40px;
+            object-fit: contain;
+        }
+        
+        .navbar-name {
+            color: white;
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+        
+        .navbar-links {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 1rem;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: white;
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .login-btn, .register-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-size: 1rem;
+        }
+        
+        .login-btn {
+            background: transparent;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+        }
+        
+        .login-btn:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+        
+        .register-btn {
+            background-color: #44c0b6;
+            color: #0a192f;
+            border: none;
+            font-weight: 600;
+        }
+        
+        .register-btn:hover {
+            background-color: #64d2ca;
+        }
+
+        /* 3. 主题切换按钮（与其他页面一致） */
+        .theme-toggle {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.85);
+            transition: color 0.3s ease;
+            margin-left: 1rem;
+        }
+
+        .theme-toggle:hover {
+            color: white;
+        }
+
+        .theme-toggle svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        /* 4. 页面主体样式（支持主题切换） */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            padding-top: 70px;
+            color: var(--text-primary-day);
+            position: relative;
+            min-height: 100vh;
+            transition: color 0.3s ease;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: var(--bg-image-day);
+            background-repeat: repeat;
+            background-size: cover;
+            background-position: center;
+            z-index: -1;
+            transform: translateZ(0);
+            transition: background-image 0.3s ease;
+        }
+
+        /* 5. 深色模式主体样式 */
+        body.dark-mode {
+            color: var(--text-primary-night);
+        }
+
+        body.dark-mode::before {
+            background-image: var(--bg-image-night);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        /* 6. 标题区域样式（支持主题切换） */
+        .header-section {
+            text-align: center;
+            margin-bottom: 5rem;
+            padding: 0 1rem;
+            transition: color 0.3s ease;
+        }
+
+        .main-title {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+            color: var(--text-label-day);
+            transition: color 0.3s ease;
+        }
+
+        .dark-mode .main-title {
+            color: var(--text-label-night);
+        }
+
+        .sub-title {
+            font-size: 1.3rem;
+            color: var(--text-secondary-day);
+            margin-bottom: 2rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            transition: color 0.3s ease;
+        }
+
+        .dark-mode .sub-title {
+            color: var(--text-secondary-night);
+        }
+
+        /* 7. 定价卡片网格 */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2.5rem;
+            margin-bottom: 4rem;
+        }
+
+        /* 8. 定价卡片样式（支持主题切换） */
+        .pricing-card {
+            background: var(--bg-card-day);
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            padding: 2.5rem;
+            backdrop-filter: blur(8px);
+            border: var(--border-card-day);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease, border 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            position: relative; /* 为“最受欢迎”标签定位做准备 */
+        }
+
+        .dark-mode .pricing-card {
+            background: var(--bg-card-night);
+            border: var(--border-card-night);
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+        }
+
+        /* 9. 热门卡片样式（支持主题切换） */
+        .pricing-card.popular {
+            border: var(--border-card-popular-day);
+        }
+
+        .dark-mode .pricing-card.popular {
+            border: var(--border-card-popular-night);
+        }
+
+        .pricing-card.popular::before {
+            content: "最受欢迎";
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--bg-popular-tag-day);
+            color: var(--text-popular-tag);
+            font-weight: 600;
+            padding: 3px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .dark-mode .pricing-card.popular::before {
+            background-color: var(--bg-popular-tag-night);
+        }
+
+        /* 10. 套餐信息样式（支持主题切换） */
+        .plan-name {
+            font-size: 1.5rem;
+            color: var(--text-label-day);
+            margin-bottom: 0.5rem;
+            transition: color 0.3s ease;
+        }
+
+        .dark-mode .plan-name {
+            color: var(--text-label-night);
+        }
+
+        .plan-desc {
+            color: var(--text-secondary-day);
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+            transition: color 0.3s ease;
+        }
+
+        .dark-mode .plan-desc {
+            color: var(--text-secondary-night);
+        }
+
+        .plan-price {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--text-label-day);
+            margin-bottom: 1.5rem;
+            transition: color 0.3s ease;
+        }
+
+        .dark-mode .plan-price {
+            color: var(--text-label-night);
+        }
+
+        .plan-price span {
+            font-size: 1rem;
+            font-weight: normal;
+            color: var(--text-secondary-day);
+            transition: color 0.3s ease;
+        }
+
+        .dark-mode .plan-price span {
+            color: var(--text-secondary-night);
+        }
+
+        /* 11. 套餐功能列表（支持主题切换） */
+        .plan-features {
+            list-style: none;
+            margin-bottom: 2.5rem;
+            flex: 1;
+        }
+
+        .plan-features li {
+            padding: 0.8rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            color: var(--text-secondary-day);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+            transition: color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .dark-mode .plan-features li {
+            color: var(--text-secondary-night);
+            border-bottom: 1px solid rgba(100, 100, 100, 0.5);
+        }
+
+        .plan-features li:last-child {
+            border-bottom: none;
+        }
+
+        .feature-icon {
+            color: var(--feature-icon-day);
+            transition: color 0.3s ease;
+        }
+
+        .dark-mode .feature-icon {
+            color: var(--feature-icon-night);
+        }
+
+        /* 修正：用类名替代内联style，控制禁用功能的颜色 */
+        .plan-features .feature-disabled {
+            color: var(--feature-disabled-day);
+        }
+
+        .dark-mode .plan-features .feature-disabled {
+            color: var(--feature-disabled-night);
+        }
+
+        /* 12. 按钮样式（三种类型均支持主题切换） */
+        .plan-button {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        /* 轮廓按钮 */
+        .button-outline {
+            background: var(--btn-outline-bg-day);
+            color: var(--btn-outline-text-day);
+            border: var(--btn-outline-border-day);
+        }
+
+        .dark-mode .button-outline {
+            background: var(--btn-outline-bg-night);
+            color: var(--btn-outline-text-night);
+            border: var(--btn-outline-border-night);
+        }
+
+        .button-outline:hover {
+            background-color: var(--btn-outline-hover-bg-day);
+            color: var(--btn-outline-hover-text-day);
+        }
+
+        .dark-mode .button-outline:hover {
+            background-color: var(--btn-outline-hover-bg-night);
+            color: var(--btn-outline-hover-text-night);
+        }
+
+        /* 实心按钮 */
+        .button-solid {
+            background-color: var(--btn-solid-bg-day);
+            color: var(--btn-solid-text);
+            border: var(--btn-solid-border-day);
+        }
+
+        .dark-mode .button-solid {
+            background-color: var(--btn-solid-bg-night);
+            border: var(--btn-solid-border-night);
+        }
+
+        .button-solid:hover {
+            background-color: var(--btn-solid-hover-bg-day);
+        }
+
+        .dark-mode .button-solid:hover {
+            background-color: var(--btn-solid-hover-bg-night);
+        }
+
+        /* 强调按钮 */
+        .button-accent {
+            background-color: var(--btn-accent-bg-day);
+            color: var(--btn-accent-text);
+            border: var(--btn-accent-border-day);
+        }
+
+        .dark-mode .button-accent {
+            background-color: var(--btn-accent-bg-night);
+            border: var(--btn-accent-border-night);
+        }
+
+        .button-accent:hover {
+            background-color: var(--btn-accent-hover-bg-day);
+        }
+
+        .dark-mode .button-accent:hover {
+            background-color: var(--btn-accent-hover-bg-night);
+        }
+
+        /* 13. FAQ区域样式（支持主题切换） */
+        .faq-section {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            background: var(--bg-card-day);
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            backdrop-filter: blur(8px);
+            border: var(--border-card-day);
+            transition: background 0.3s ease, border 0.3s ease;
+        }
+
+        .dark-mode .faq-section {
+            background: var(--bg-card-night);
+            border: var(--border-card-night);
+        }
+
+        .faq-title {
+            font-size: 1.8rem;
+            color: var(--text-label-day);
+            margin-bottom: 2rem;
+            text-align: center;
+            transition: color 0.3s ease;
+        }
+
+        .dark-mode .faq-title {
+            color: var(--text-label-night);
+        }
+
+        .faq-item {
+            margin-bottom: 1.5rem;
+        }
+
+        .faq-question {
+            font-weight: 600;
+            color: var(--text-label-day);
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: color 0.3s ease;
+        }
+
+        .dark-mode .faq-question {
+            color: var(--text-label-night);
+        }
+
+        .faq-answer {
+            color: var(--text-secondary-day);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            transition: color 0.3s ease;
+        }
+
+        .dark-mode .faq-answer {
+            color: var(--text-secondary-night);
+        }
+
+        /* 14. 响应式适配（保持主题一致性） */
+        @media (max-width: 992px) {
+            .pricing-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .main-title {
+                font-size: 2.2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 0 1rem;
+                height: 60px;
+            }
+            
+            .navbar-name {
+                font-size: 1.2rem;
+            }
+            
+            .navbar-links {
+                gap: 0.8rem;
+            }
+            
+            .login-btn, .register-btn {
+                padding: 6px 12px;
+                font-size: 0.9rem;
+            }
+            
+            .theme-toggle {
+                margin-left: 0.5rem;
+            }
+            
+            .container {
+                padding: 3rem 1.5rem;
+            }
+            
+            .main-title {
+                font-size: 1.8rem;
+            }
+            
+            .sub-title {
+                font-size: 1.1rem;
+            }
+            
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="navbar-logo">
+            <img src="图标.png" alt="网站图标" class="navbar-icon">
+            <span class="navbar-name">AI润色网站</span>
+        </a>
+        <div class="navbar-links">
+            <a href="index.html" class="nav-link">主页</a>
+            <a href="price.html" class="nav-link active">定价</a> <!-- 当前页面高亮 -->
+            <div class="auth-buttons">
+                <a href="login.html" class="login-btn">登录</a>
+                <a href="register.html" class="register-btn">注册</a>
+            </div>
+            <!-- 主题切换按钮 -->
+            <button class="theme-toggle" aria-label="切换主题">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 17C14.933 17 17.466 15.366 18.732 13H12V17Z" fill="currentColor"/>
+                    <path d="M12 7C9.067 7 6.534 8.634 5.268 11H12V7Z" fill="currentColor"/>
+                    <path d="M17 12C17 9.067 15.366 6.534 13 5.268V12H17Z" fill="currentColor"/>
+                    <path d="M7 12C7 14.933 8.634 17.466 11 18.732V12H7Z" fill="currentColor"/>
+                    <path d="M12 22C17.55 22 22 17.55 22 12C22 6.45 17.55 2 12 2C6.45 2 2 6.45 2 12C2 17.55 6.45 22 12 22Z" stroke="currentColor" stroke-width="2"/>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="header-section">
+            <h1 class="main-title">选择适合您的方案</h1>
+            <p class="sub-title">无论您是个人用户还是企业团队，我们都有满足您需求的AI润色方案，所有方案均包含基础文本转换功能</p>
+        </div>
+
+        <div class="pricing-grid">
+            <!-- 免费套餐 -->
+            <div class="pricing-card">
+                <h3 class="plan-name">免费版</h3>
+                <p class="plan-desc">适合初次体验的用户</p>
+                <div class="plan-price">0元<span>/永久</span></div>
+                
+                <ul class="plan-features">
+                    <li><span class="feature-icon">✓</span> 每日5次文本转换</li>
+                    <li><span class="feature-icon">✓</span> 基础润色功能</li>
+                    <li><span class="feature-icon">✓</span> 标准处理速度</li>
+                    <li><span class="feature-icon">✓</span> 社区支持</li>
+                    <li class="feature-disabled"><span>✗</span> 无高级风格调整</li>
+                    <li class="feature-disabled"><span>✗</span> 无批量处理</li>
+                </ul>
+                
+                <a href="register.html" class="plan-button button-outline">免费开始</a>
+            </div>
+
+            <!-- 标准套餐 -->
+            <div class="pricing-card popular">
+                <h3 class="plan-name">标准版</h3>
+                <p class="plan-desc">适合个人日常使用</p>
+                <div class="plan-price">39元<span>/月</span></div>
+                
+                <ul class="plan-features">
+                    <li><span class="feature-icon">✓</span> 每日100次文本转换</li>
+                    <li><span class="feature-icon">✓</span> 全部润色功能</li>
+                    <li><span class="feature-icon">✓</span> 快速处理速度</li>
+                    <li><span class="feature-icon">✓</span> 7×12小时邮件支持</li>
+                    <li><span class="feature-icon">✓</span> 高级风格调整</li>
+                    <li class="feature-disabled"><span>✗</span> 无批量处理</li>
+                </ul>
+                
+                <a href="register.html" class="plan-button button-accent">选择方案</a>
+            </div>
+
+            <!-- 专业套餐 -->
+            <div class="pricing-card">
+                <h3 class="plan-name">专业版</h3>
+                <p class="plan-desc">适合专业创作者和企业</p>
+                <div class="plan-price">99元<span>/月</span></div>
+                
+                <ul class="plan-features">
+                    <li><span class="feature-icon">✓</span> 无限次文本转换</li>
+                    <li><span class="feature-icon">✓</span> 全部润色功能</li>
+                    <li><span class="feature-icon">✓</span> 超高速处理</li>
+                    <li><span class="feature-icon">✓</span> 7×24小时优先支持</li>
+                    <li><span class="feature-icon">✓</span> 高级风格调整</li>
+                    <li><span class="feature-icon">✓</span> 批量处理功能</li>
+                </ul>
+                
+                <a href="register.html" class="plan-button button-solid">选择方案</a>
+            </div>
+        </div>
+
+        <!-- 常见问题 -->
+        <div class="faq-section">
+            <h3 class="faq-title">常见问题</h3>
+            
+            <div class="faq-item">
+                <div class="faq-question">如何选择适合我的套餐？
+                    <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    如果您只是偶尔需要润色文本，免费版已经足够；个人日常使用推荐标准版；专业创作者或企业用户建议选择专业版以获得无限次转换和优先支持。
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">可以随时更改套餐吗？
+                    <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    是的，您可以随时升级或降级您的套餐，更改将在下一个计费周期生效。
+                </div>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">是否提供退款？
+                    <span>+</span>
+                </div>
+                <div class="faq-answer">
+                    我们提供7天无理由退款保证，如果您对服务不满意，可在购买后7天内申请全额退款。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主题切换逻辑，支持本地记忆 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggle = document.querySelector('.theme-toggle');
+            const body = document.body;
+
+            // 读取本地存储的主题偏好，适配系统深色模式
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark' || (savedTheme === null && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                body.classList.add('dark-mode');
+            }
+
+            // 点击切换主题并保存偏好
+            themeToggle.addEventListener('click', function() {
+                body.classList.toggle('dark-mode');
+                const currentTheme = body.classList.contains('dark-mode') ? 'dark' : 'light';
+                localStorage.setItem('theme', currentTheme);
+            });
+        });
+    </script>
+</body>
+</html>

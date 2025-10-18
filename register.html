@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - AI润色网站</title>
+    <style>
+        /* 统一主题变量，与所有页面保持完全一致 */
+        :root {
+            --bg-image-day: url('back.png');
+            --bg-image-night: url('back2.png');
+            --text-primary-day: #333;
+            --text-primary-night: #e0e0e0;
+            --text-label-day: #0a192f;
+            --text-label-night: #e0e0e0;
+            --bg-card-day: linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.95) 100%);
+            --bg-card-night: linear-gradient(135deg, rgba(30, 30, 30, 0.7) 0%, rgba(50, 50, 50, 0.95) 100%);
+            --border-card-day: 1px solid rgba(255, 255, 255, 0.3);
+            --border-card-night: 1px solid rgba(100, 100, 100, 0.3);
+            --bg-input-day: rgba(255, 255, 255, 0.8);
+            --bg-input-night: rgba(70, 70, 70, 0.8);
+            --border-input-day: #ddd;
+            --border-input-night: #555;
+            --btn-bg-day: #0a192f;
+            --btn-bg-night: #44c0b6;
+            --btn-text-day: white;
+            --btn-text-night: #0a192f;
+            --btn-hover-day: #142c5c;
+            --btn-hover-night: #64d2ca;
+            --navbar-bg: #0a192f;
+            --navbar-bg-night: #1a1a1a;
+            --link-color-day: #44c0b6;
+            --link-color-night: #64d2ca;
+            --link-hover-day: #33a098;
+            --link-hover-night: #44c0b6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            overflow-x: hidden;
+        }
+
+        /* 导航栏样式（支持主题切换） */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background-color: var(--navbar-bg);
+            display: flex;
+            align-items: center;
+            padding: 0 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            transition: background-color 0.3s ease;
+        }
+        
+        body.dark-mode .navbar {
+            background-color: var(--navbar-bg-night);
+        }
+        
+        .navbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+        
+        .navbar-icon {
+            height: 40px;
+            width: 40px;
+            object-fit: contain;
+        }
+        
+        .navbar-name {
+            color: white;
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+        
+        .navbar-links {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 1rem;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: white;
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .login-btn, .register-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-size: 1rem;
+        }
+        
+        .login-btn {
+            background: transparent;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+        }
+        
+        .login-btn:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+        
+        .register-btn {
+            background-color: #44c0b6;
+            color: #0a192f;
+            border: none;
+            font-weight: 600;
+        }
+        
+        .register-btn:hover {
+            background-color: #64d2ca;
+        }
+
+        /* 主题切换按钮样式（与其他页面完全一致） */
+        .theme-toggle {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.85);
+            transition: color 0.3s ease;
+            margin-left: 1rem;
+        }
+
+        .theme-toggle:hover {
+            color: white;
+        }
+
+        .theme-toggle svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        /* 页面主体样式（支持主题切换） */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            padding-top: 70px;
+            color: var(--text-primary-day);
+            position: relative;
+            min-height: 100vh;
+            transition: color 0.3s ease;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: var(--bg-image-day);
+            background-repeat: repeat;
+            background-size: cover;
+            background-position: center;
+            z-index: -1;
+            transform: translateZ(0);
+            transition: background-image 0.3s ease;
+        }
+
+        /* 深色模式主体样式（修复选择器错误，确保正确应用） */
+        body.dark-mode {
+            color: var(--text-primary-night);
+        }
+
+        body.dark-mode::before {
+            background-image: var(--bg-image-night);
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 4rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* 注册表单卡片样式（支持主题切换） */
+        .form-card {
+            background: var(--bg-card-day);
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            padding: 2.5rem;
+            backdrop-filter: blur(8px);
+            border: var(--border-card-day);
+            transition: background 0.3s ease, border 0.3s ease;
+        }
+
+        body.dark-mode .form-card {
+            background: var(--bg-card-night);
+            border: var(--border-card-night);
+        }
+
+        .form-title {
+            font-size: 1.8rem;
+            color: var(--text-label-day);
+            margin-bottom: 1.5rem;
+            text-align: center;
+            transition: color 0.3s ease;
+        }
+
+        body.dark-mode .form-title {
+            color: var(--text-label-night);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-label-day);
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        body.dark-mode .form-label {
+            color: var(--text-label-night);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border: 1px solid var(--border-input-day);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease, background 0.3s ease, color 0.3s ease;
+            background: var(--bg-input-day);
+            color: var(--text-primary-day);
+        }
+
+        body.dark-mode .form-input {
+            border: 1px solid var(--border-input-night);
+            background: var(--bg-input-night);
+            color: var(--text-primary-night);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #44c0b6;
+            box-shadow: 0 0 0 3px rgba(68, 192, 182, 0.1);
+        }
+
+        .form-button {
+            width: 100%;
+            padding: 1rem;
+            background-color: var(--btn-bg-day);
+            color: var(--btn-text-day);
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        body.dark-mode .form-button {
+            background-color: var(--btn-bg-night);
+            color: var(--btn-text-night);
+        }
+
+        .form-button:hover {
+            background-color: var(--btn-hover-day);
+        }
+
+        body.dark-mode .form-button:hover {
+            background-color: var(--btn-hover-night);
+        }
+
+        .link-group {
+            margin-top: 1.5rem;
+            text-align: center;
+        }
+
+        .form-link {
+            color: var(--link-color-day);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .form-link:hover {
+            color: var(--link-hover-day);
+            text-decoration: underline;
+        }
+
+        body.dark-mode .form-link {
+            color: var(--link-color-night);
+        }
+
+        body.dark-mode .form-link:hover {
+            color: var(--link-hover-night);
+        }
+
+        /* 响应式适配（保持主题一致性） */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 0 1rem;
+                height: 60px;
+            }
+            
+            .navbar-name {
+                font-size: 1.2rem;
+            }
+            
+            .navbar-links {
+                gap: 1rem;
+            }
+            
+            .login-btn, .register-btn {
+                padding: 6px 12px;
+                font-size: 0.9rem;
+            }
+            
+            .form-card {
+                padding: 2rem 1.5rem;
+            }
+            
+            .form-title {
+                font-size: 1.6rem;
+            }
+
+            .theme-toggle {
+                margin-left: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="navbar-logo">
+            <img src="图标.png" alt="网站图标" class="navbar-icon">
+            <span class="navbar-name">AI润色网站</span>
+        </a>
+        <div class="navbar-links">
+            <a href="index.html" class="nav-link">主页</a>
+            <a href="price.html" class="nav-link">定价</a>
+            <div class="auth-buttons">
+                <a href="login.html" class="login-btn">登录</a>
+                <a href="register.html" class="register-btn">注册</a>
+            </div>
+            <!-- 主题切换按钮（与所有页面保持一致） -->
+            <button class="theme-toggle" aria-label="切换主题">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 17C14.933 17 17.466 15.366 18.732 13H12V17Z" fill="currentColor"/>
+                    <path d="M12 7C9.067 7 6.534 8.634 5.268 11H12V7Z" fill="currentColor"/>
+                    <path d="M17 12C17 9.067 15.366 6.534 13 5.268V12H17Z" fill="currentColor"/>
+                    <path d="M7 12C7 14.933 8.634 17.466 11 18.732V12H7Z" fill="currentColor"/>
+                    <path d="M12 22C17.55 22 22 17.55 22 12C22 6.45 17.55 2 12 2C6.45 2 2 6.45 2 12C2 17.55 6.45 22 12 22Z" stroke="currentColor" stroke-width="2"/>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="form-card">
+            <h2 class="form-title">创建账户</h2>
+            <form>
+                <div class="form-group">
+                    <label for="username" class="form-label">用户名</label>
+                    <input type="text" id="username" class="form-input" placeholder="请设置用户名" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email" class="form-label">邮箱</label>
+                    <input type="email" id="email" class="form-input" placeholder="请输入邮箱地址" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password" class="form-label">密码</label>
+                    <input type="password" id="password" class="form-input" placeholder="请设置密码（至少6位）" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirm-password" class="form-label">确认密码</label>
+                    <input type="password" id="confirm-password" class="form-input" placeholder="请再次输入密码" required>
+                </div>
+                
+                <button type="submit" class="form-button">注册</button>
+                
+                <div class="link-group">
+                    <span>已有账号？</span>
+                    <a href="login.html" class="form-link">去登录</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 主题切换逻辑（与所有页面统一，支持本地记忆） -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggle = document.querySelector('.theme-toggle');
+            const body = document.body;
+
+            // 读取本地存储的主题偏好，无偏好时适配系统深色模式
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark' || (savedTheme === null && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                body.classList.add('dark-mode');
+            }
+
+            // 点击切换主题并保存偏好
+            themeToggle.addEventListener('click', function() {
+                body.classList.toggle('dark-mode');
+                const currentTheme = body.classList.contains('dark-mode') ? 'dark' : 'light';
+                localStorage.setItem('theme', currentTheme);
+            });
+        });
+    </script>
+</body>
+</html>

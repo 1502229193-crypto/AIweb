@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI润色网站</title>
+    <style>
+        :root {
+            --bg-image-day: url('back.png');
+            --bg-image-night: url('back2.png');
+            --text-primary-day: #333;
+            --text-primary-night: #e0e0e0;
+            --text-secondary-day: #4a5568;
+            --text-secondary-night: #a0a0a0;
+            --bg-card-day: linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.95) 100%);
+            --bg-card-night: linear-gradient(135deg, rgba(30, 30, 30, 0.7) 0%, rgba(50, 50, 50, 0.95) 100%);
+            --text-card-header-day: #0a192f;
+            --text-card-header-night: #e0e0e0;
+            --text-card-body-day: #333;
+            --text-card-body-night: #e0e0e0;
+            --border-card-day: 1px solid rgba(255, 255, 255, 0.3);
+            --border-card-night: 1px solid rgba(100, 100, 100, 0.3);
+            --bg-header-day: linear-gradient(90deg, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0.9) 100%);
+            --bg-header-night: linear-gradient(90deg, rgba(30, 30, 30, 0.7) 0%, rgba(50, 50, 50, 0.9) 100%);
+            --navbar-bg: #0a192f;
+            --navbar-bg-night: #1a1a1a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background-color: var(--navbar-bg);
+            display: flex;
+            align-items: center;
+            padding: 0 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            transition: background-color 0.3s ease;
+        }
+        
+        .dark-mode .navbar {
+            background-color: var(--navbar-bg-night);
+        }
+        
+        .navbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+        
+        .navbar-icon {
+            height: 40px;
+            width: 40px;
+            object-fit: contain;
+        }
+        
+        .navbar-name {
+            color: white;
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+        
+        .navbar-links {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 1rem;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: white;
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .login-btn, .register-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-size: 1rem;
+        }
+        
+        .login-btn {
+            background: transparent;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+        }
+        
+        .login-btn:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+        
+        .register-btn {
+            background-color: #44c0b6;
+            color: #0a192f;
+            border: none;
+            font-weight: 600;
+        }
+        
+        .register-btn:hover {
+            background-color: #64d2ca;
+        }
+
+        /* 主题切换按钮 */
+        .theme-toggle {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.85);
+            transition: color 0.3s ease;
+            margin-left: 1rem;
+        }
+
+        .theme-toggle:hover {
+            color: white;
+        }
+
+        .theme-toggle svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            padding-top: 70px;
+            color: var(--text-primary-day);
+            position: relative;
+            min-height: 100vh;
+            line-height: 1.6;
+            transition: color 0.3s ease;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: var(--bg-image-day);
+            background-repeat: repeat;
+            background-size: cover;
+            background-position: center;
+            z-index: -1;
+            transform: translateZ(0);
+            transition: background-image 0.3s ease;
+        }
+
+        body.dark-mode {
+            color: var(--text-primary-night);
+        }
+
+        body.dark-mode::before {
+            background-image: var(--bg-image-night);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+            padding-bottom: 18rem;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 0 1rem;
+            transition: color 0.3s ease;
+        }
+
+        .main-title {
+            font-size: 2.5rem;
+            margin-bottom: 1.2rem;
+            color: var(--text-card-header-day);
+            transition: color 0.3s ease;
+        }
+
+        .dark-mode .main-title {
+            color: var(--text-card-header-night);
+        }
+
+        .sub-title {
+            font-size: 1.2rem;
+            color: var(--text-secondary-day);
+            margin-bottom: 2rem;
+            transition: color 0.3s ease;
+        }
+
+        .dark-mode .sub-title {
+            color: var(--text-secondary-night);
+        }
+
+        .description {
+            font-size: 0.95rem;
+            max-width: 800px;
+            margin: 0 auto;
+            color: var(--text-secondary-day);
+            transition: color 0.3s ease;
+        }
+
+        .dark-mode .description {
+            color: var(--text-secondary-night);
+        }
+
+        .tabs-container {
+            background: var(--bg-card-day);
+            border-radius: 8px;
+            padding: 0.8rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            transition: background 0.3s ease;
+        }
+
+        .dark-mode .tabs-container {
+            background: var(--bg-card-night);
+        }
+
+        .tab {
+            padding: 0.8rem 1.2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            border: none;
+            background: transparent;
+            color: var(--text-card-body-day);
+            transition: color 0.3s ease;
+        }
+
+        .dark-mode .tab {
+            color: var(--text-card-body-night);
+        }
+
+        .tab.active {
+            background-color: #0a192f;
+            color: white;
+            font-weight: 500;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .dark-mode .tab.active {
+            background-color: #44c0b6;
+            color: #0a192f;
+        }
+
+        .tab:hover:not(.active) {
+            background-color: rgba(10, 25, 47, 0.1);
+        }
+
+        .dark-mode .tab:hover:not(.active) {
+            background-color: rgba(70, 70, 70, 0.1);
+        }
+
+        .toggle-container {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding-right: 0.5rem;
+        }
+
+        .toggle-label {
+            font-size: 0.9rem;
+            color: var(--text-card-header-day);
+            transition: color 0.3s ease;
+        }
+
+        .dark-mode .toggle-label {
+            color: var(--text-card-body-night);
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #44c0b6;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .text-container {
+            display: flex;
+            gap: 2rem;
+            width: 100%;
+            min-height: 450px;
+            margin-bottom: 2.5rem;
+        }
+
+        .input-section, .output-section {
+            flex: 1;
+            background: var(--bg-card-day);
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(8px);
+            border: var(--border-card-day);
+            min-height: 450px;
+            transition: background 0.3s ease, border 0.3s ease;
+        }
+
+        .dark-mode .input-section, .dark-mode .output-section {
+            background: var(--bg-card-night);
+            border: var(--border-card-night);
+        }
+
+        .section-header {
+            padding: 1rem 1.2rem;
+            background: var(--bg-header-day);
+            border-bottom: 1px solid rgba(255,255,255,0.5);
+            font-weight: 500;
+            color: var(--text-card-header-day);
+            font-size: 1rem;
+            transition: background 0.3s ease, color 0.3s ease, border-bottom 0.3s ease;
+        }
+
+        .dark-mode .section-header {
+            background: var(--bg-header-night);
+            color: var(--text-card-header-night);
+            border-bottom: 1px solid rgba(100, 100, 100, 0.5);
+        }
+
+        .text-area {
+            flex: 1;
+            padding: 1.5rem;
+            border: none;
+            resize: vertical;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: var(--text-card-body-day);
+            background: transparent;
+            min-height: 350px;
+            white-space: pre-wrap;
+            transition: color 0.3s ease;
+        }
+
+        .dark-mode .text-area {
+            color: var(--text-card-body-night);
+        }
+
+        .text-area:focus {
+            outline: none;
+        }
+
+        .update-section {
+            text-align: center;
+            margin: 2rem 0;
+            padding: 1rem;
+            background: var(--bg-card-day);
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            transition: background 0.3s ease;
+        }
+
+        .dark-mode .update-section {
+            background: var(--bg-card-night);
+        }
+
+        .update-title {
+            font-size: 1.6rem;
+            color: var(--text-card-header-day);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin: 0;
+            transition: color 0.3s ease;
+        }
+
+        .dark-mode .update-title {
+            color: var(--text-card-header-night);
+        }
+
+        .footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: #0a192f;
+            color: rgba(255, 255, 255, 0.8);
+            padding: 2rem 2rem 1rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .dark-mode .footer {
+            background-color: #1a1a1a;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 0.6rem;
+            text-decoration: none;
+        }
+
+        .footer-logo-icon {
+            height: 32px;
+            width: 32px;
+            object-fit: contain;
+        }
+
+        .footer-logo-name {
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .footer-desc {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .footer-title {
+            font-size: 1rem;
+            color: white;
+            margin-bottom: 0.8rem;
+            font-weight: 500;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-link-item {
+            margin-bottom: 0.6rem;
+        }
+
+        .footer-link {
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-link:hover {
+            color: white;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 0.6rem;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .contact-icon {
+            color: #44c0b6;
+        }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .record-info a {
+            color: rgba(255, 255, 255, 0.4);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .record-info a:hover {
+            color: white;
+        }
+
+        @media (max-width: 992px) {
+            .text-container {
+                flex-direction: column;
+                min-height: 700px;
+                gap: 1.5rem;
+                margin-bottom: 2rem;
+            }
+            
+            .main-title {
+                font-size: 2.2rem;
+            }
+
+            .input-section, .output-section {
+                min-height: 350px;
+            }
+
+            .text-area {
+                min-height: 280px;
+            }
+
+            .update-title {
+                font-size: 1.4rem;
+            }
+
+            .container {
+                padding-bottom: 16rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 0 1rem;
+                height: 60px;
+            }
+            
+            .navbar-name {
+                font-size: 1.2rem;
+            }
+            
+            .navbar-links {
+                gap: 0.8rem;
+            }
+            
+            .login-btn, .register-btn {
+                padding: 5px 10px;
+                font-size: 0.85rem;
+            }
+            
+            .container {
+                padding: 2.5rem 1.2rem;
+                padding-bottom: 14rem;
+            }
+            
+            .main-title {
+                font-size: 1.8rem;
+            }
+            
+            .sub-title {
+                font-size: 1.1rem;
+            }
+            
+            .toggle-container {
+                margin-left: 0;
+                width: 100%;
+                justify-content: flex-end;
+                margin-top: 0.5rem;
+            }
+
+            .tabs-container {
+                margin-bottom: 1.5rem;
+            }
+
+            .text-container {
+                min-height: 600px;
+            }
+
+            .update-section {
+                margin: 1.5rem 0;
+                padding: 0.8rem;
+            }
+
+            .footer-container {
+                grid-template-columns: 1fr;
+                gap: 1.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .tab {
+                padding: 0.6rem 0.9rem;
+                font-size: 0.8rem;
+            }
+
+            .text-area {
+                padding: 1.2rem 1rem;
+                min-height: 220px;
+            }
+
+            .input-section, .output-section {
+                min-height: 300px;
+            }
+
+            .update-title {
+                font-size: 1.2rem;
+            }
+
+            .container {
+                padding-bottom: 12rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <a href="index.html" class="navbar-logo">
+            <img src="图标.png" alt="网站图标" class="navbar-icon">
+            <span class="navbar-name">AI润色网站</span>
+        </a>
+        <div class="navbar-links">
+            <a href="index.html" class="nav-link">主页</a>
+            <a href="price.html" class="nav-link">定价</a>
+            <div class="auth-buttons">
+                <a href="login.html" class="login-btn">登录</a>
+                <a href="register.html" class="register-btn">注册</a>
+            </div>
+            <button class="theme-toggle" aria-label="切换主题">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 17C14.933 17 17.466 15.366 18.732 13H12V17Z" fill="currentColor"/>
+                    <path d="M12 7C9.067 7 6.534 8.634 5.268 11H12V7Z" fill="currentColor"/>
+                    <path d="M17 12C17 9.067 15.366 6.534 13 5.268V12H17Z" fill="currentColor"/>
+                    <path d="M7 12C7 14.933 8.634 17.466 11 18.732V12H7Z" fill="currentColor"/>
+                    <path d="M12 22C17.55 22 22 17.55 22 12C22 6.45 17.55 2 12 2C6.45 2 2 6.45 2 12C2 17.55 6.45 22 12 22Z" stroke="currentColor" stroke-width="2"/>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 主要内容区域 -->
+    <div class="container">
+        <div class="header-section">
+            <h1 class="main-title">人性化人工智能文本</h1>
+            <p class="sub-title">用最智能的人工智能人性化人工智能文本</p>
+            <p class="description">
+                使用终极人性化人工智能文本工具，将您的人工智能生成的内容转换为自然、类似人类的文本。这个ai-to-human文本转换器可以毫不费力地将ChatGPT、Bard、Jasper、Grammarly、GPT4和其他AI文本生成器的输出转换为与人类书写无法区分的文本。使用最好的人性化人工智能解决方案实现100%的原创性，并增强您的内容创作。
+            </p>
+        </div>
+
+        <div class="tabs-container">
+            <button class="tab active">免费</button>
+            <button class="tab">标准</button>
+            <button class="tab">学术类</button>
+            <button class="tab">简单</button>
+            <button class="tab">正式</button>
+            <button class="tab">非正式的</button>
+            <button class="tab">扩大</button>
+            <button class="tab">缩短</button>
+            
+            <div class="toggle-container">
+                <span class="toggle-label">超跑</span>
+                <label class="toggle-switch">
+                    <input type="checkbox">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="text-container">
+            <div class="input-section">
+                <div class="section-header">在此处插入（英语）文本</div>
+                <textarea class="text-area" placeholder="输入需要润色的文本...例如：
+The advancement of artificial intelligence has significantly impacted various industries, changing the way we work and live. However, there are still concerns about privacy and job displacement that need to be addressed."></textarea>
+            </div>
+            <div class="output-section">
+                <div class="section-header">转述文本将出现在这里</div>
+                <textarea class="text-area" placeholder="润色后的文本将显示在这里..." readonly></textarea>
+            </div>
+        </div>
+
+        <div class="update-section">
+            <h2 class="update-title">期待后续更新</h2>
+        </div>
+    </div>
+
+    <!-- 深蓝色底框 -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-about">
+                <a href="index.html" class="footer-logo">
+                    <img src="图标.png" alt="网站图标" class="footer-logo-icon">
+                    <span class="footer-logo-name">AI润色网站</span>
+                </a>
+                <p class="footer-desc">
+                    专业的AI文本润色工具，致力于将AI生成内容转化为自然、流畅的人类风格文本，提升创作效率与质量。
+                </p>
+            </div>
+
+            <div class="footer-quick-links">
+                <h4 class="footer-title">快速链接</h4>
+                <ul class="footer-links">
+                    <li class="footer-link-item"><a href="index.html" class="footer-link">主页</a></li>
+                    <li class="footer-link-item"><a href="price.html" class="footer-link">定价方案</a></li>
+                    <li class="footer-link-item"><a href="#" class="footer-link">使用教程</a></li>
+                    <li class="footer-link-item"><a href="#" class="footer-link">常见问题</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-contact">
+                <h4 class="footer-title">联系我们</h4>
+                <div class="contact-list">
+                    <div class="contact-item">
+                        <span class="contact-icon">✉️</span>
+                        <span>官方邮箱：support@airunsei.com</span>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-icon">📞</span>
+                        <span>客服电话：400-123-4567</span>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-icon">📍</span>
+                        <span>办公地址：北京市海淀区XX大厦A座1001室</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-record">
+                <h4 class="footer-title">备案信息</h4>
+                <ul class="footer-links">
+                    <li class="footer-link-item"><a href="https://beian.miit.gov.cn/" target="_blank" class="footer-link">京ICP备12345678号-1</a></li>
+                    <li class="footer-link-item"><a href="#" class="footer-link">京公网安备1101080203XXXX号</a></li>
+                    <li class="footer-link-item"><a href="#" class="footer-link">增值电信业务经营许可证：京B2-2024XXXX</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="copyright">© 2025 AI润色网站 版权所有</div>
+            <div class="record-info">
+                <a href="https://beian.miit.gov.cn/" target="_blank">京ICP备12345678号-1</a> | 
+                <a href="#" target="_blank">京公网安备1101080203XXXX号</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggle = document.querySelector('.theme-toggle');
+            const body = document.body;
+
+            // 从localStorage获取主题偏好
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark' || (savedTheme === null && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                body.classList.add('dark-mode');
+            }
+
+            themeToggle.addEventListener('click', function() {
+                body.classList.toggle('dark-mode');
+                const currentTheme = body.classList.contains('dark-mode') ? 'dark' : 'light';
+                localStorage.setItem('theme', currentTheme);
+            });
+        });
+    </script>
+</body>
+</html>
